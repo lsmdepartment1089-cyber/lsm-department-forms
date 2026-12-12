@@ -143,10 +143,12 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
 .cloud-bar label{display:grid;gap:4px;font-size:12px;color:#594c42;font-weight:600}
 .title-field{flex:1 1 240px;max-width:380px}
 .cloud-bar input,.cloud-bar select{width:100%;min-width:0;font-weight:400}
-.drafts .account-bar{align-items:center;margin-bottom:8px}
-#identity{margin-right:auto;overflow-wrap:anywhere;font-size:13px}
-#accountLabel,#saveTarget,#cloudStatus,.copy-info small{font:400 13px/1.4 system-ui;color:#66584f}
-#accountLabel{margin-left:6px}
+.drafts .desk-bar{align-items:center;margin-bottom:8px}
+.desk-bar strong{margin-right:auto;font-size:14px}
+#pairCode{font-family:ui-monospace,monospace;-webkit-text-security:disc}
+#pairForm label{flex:1 1 220px;max-width:380px}
+#copyCount,#saveTarget,#cloudStatus,.copy-info small{font:400 13px/1.4 system-ui;color:#66584f}
+#copyCount{margin-left:6px}
 #saveTarget{align-self:center;margin-top:18px}
 #cloudStatus{overflow-wrap:anywhere}
 #cloudStatus[data-error="true"]{color:#a70f21}
@@ -166,25 +168,23 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
 <body>
 <div class="top"><img id="storeMark" alt=""><h1><span class="store">McDonald’s Santa Rosa Bayan · 1089</span>LSM Forms Maker</h1><button type="button" id="print" onclick="window.print()">Print / Save as PDF</button></div>
 <details class="drafts" id="savedForms" open>
-  <summary>Saved forms <span id="accountLabel"></span></summary>
+  <summary>Saved forms <span id="copyCount"></span></summary>
   <fieldset id="cloudActions">
-    <form id="login" class="cloud-bar">
-      <label>Staff email<input type="email" id="email" autocomplete="username" required></label>
-      <label>Password<input type="password" id="password" autocomplete="current-password" required></label>
-      <button class="primary">Sign in</button>
+    <form id="pairForm" class="cloud-bar" autocomplete="off" hidden>
+      <label>Store connection code
+        <input type="text" id="pairCode" autocomplete="off" spellcheck="false" autocapitalize="none"
+               aria-describedby="cloudStatus" placeholder="Paste the code from setup" required>
+      </label>
+      <button class="primary">Connect this PC</button>
     </form>
-    <div id="account" hidden>
-      <div class="cloud-bar account-bar">
-        <strong id="scope"></strong>
-        <span id="identity"></span>
+    <div id="printDesk" hidden>
+      <div class="cloud-bar desk-bar">
+        <strong>Store 1089 · Shared printing</strong>
         <button type="button" id="refresh">Refresh</button>
-        <button type="button" id="logout">Sign out</button>
+        <button type="button" id="disconnect">Disconnect this PC</button>
       </div>
       <form id="saveForm" class="cloud-bar">
         <label class="title-field">Form name<input id="copyName" required maxlength="100" placeholder="e.g. Dec 14 – morning party"></label>
-        <label id="audienceField" hidden>Visible to
-          <select id="audience"><option value="team">Store 1089 print team</option><option value="me">My account only</option></select>
-        </label>
         <button class="primary" id="saveCopy">Save for printing</button>
         <span id="saveTarget"></span>
       </form>
@@ -192,7 +192,7 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
       <button type="button" id="showMore" hidden>Show older forms</button>
     </div>
   </fieldset>
-  <div id="cloudStatus" role="status" aria-live="polite">Sign in to save a form upstairs or print a saved copy downstairs.</div>
+  <div id="cloudStatus" role="status" aria-live="polite">Checking this PC’s connection…</div>
 </details>
 <div class="tabs" id="tabs"></div>
 <div class="app"><div class="panel" id="panel"></div><div class="wrap"><h2 class="screen-title">Print preview</h2><div id="sheet"></div></div></div>
@@ -360,7 +360,7 @@ if(t.reset&&confirm("Clear everything in this form?")){S[tab]=D()[tab];draw()}})
 draw();
 </script>
 <script src="./config.js"></script>
-<script src="./saved-forms.js?v=shared-print-1"></script>
+<script src="./saved-forms.js?v=store-print-2"></script>
 </body>
 </html>
 
