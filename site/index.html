@@ -143,10 +143,18 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
 .cloud-bar label{display:grid;gap:4px;font-size:12px;color:#594c42;font-weight:600}
 .title-field{flex:1 1 240px;max-width:380px}
 .cloud-bar input,.cloud-bar select{width:100%;min-width:0;font-weight:400}
-.drafts .desk-bar{align-items:center;margin-bottom:8px}
-.desk-bar strong{margin-right:auto;font-size:14px}
-#pairCode{font-family:ui-monospace,monospace;-webkit-text-security:disc}
-#pairForm label{flex:1 1 220px;max-width:380px}
+.drafts .desk-bar{align-items:center;gap:6px;margin-bottom:10px}
+.desk-bar #refresh{margin-left:auto}
+.drafts .desk-bar button{font-size:13px;min-height:32px;padding:6px 12px}
+#setup{font-size:14px;line-height:1.5}
+#setup p{margin:6px 0 10px}
+#setup details{margin:8px 0}
+#setup summary{font-size:14px;color:var(--brand-red)}
+#setup ol{padding-left:20px;margin:8px 0}
+#setup a{color:var(--brand-red)}
+#setupText,#linkText{display:block;width:100%;padding:10px;margin:8px 0;border-radius:8px;border:1px solid var(--edge);color:var(--ink);background:white}
+#setupText{font:13px/1.5 monospace;resize:vertical}
+#linkText{font-size:14px}
 #copyCount,#saveTarget,#cloudStatus,.copy-info small{font:400 13px/1.4 system-ui;color:#66584f}
 #copyCount{margin-left:6px}
 #saveTarget{align-self:center;margin-top:18px}
@@ -170,19 +178,27 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
 <details class="drafts" id="savedForms" open>
   <summary>Saved forms <span id="copyCount"></span></summary>
   <fieldset id="cloudActions">
-    <form id="pairForm" class="cloud-bar" autocomplete="off" hidden>
-      <label>Store connection code
-        <input type="text" id="pairCode" autocomplete="off" spellcheck="false" autocapitalize="none"
-               aria-describedby="cloudStatus" placeholder="Paste the code from setup" required>
-      </label>
-      <button class="primary">Connect this PC</button>
-    </form>
+    <div id="setup" hidden>
+      <p>Open the store link to see saved forms on this PC.</p>
+      <details id="setupSteps">
+        <summary>First-time setup</summary>
+        <ol>
+          <li>Click <b>Copy setup</b> below.</li>
+          <li>In the store’s <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Supabase project</a>, open <b>SQL Editor → New query</b>. Paste and click <b>Run</b>.</li>
+          <li>Copy the <b>store_link</b> from Results. Open it on both PCs and bookmark it.</li>
+        </ol>
+        <button type="button" class="primary" id="copySetup">Copy setup</button>
+        <button type="button" id="toggleSetup" aria-controls="setupText" aria-expanded="false">View setup</button>
+        <textarea id="setupText" rows="8" readonly hidden aria-label="Supabase setup"></textarea>
+      </details>
+    </div>
     <div id="printDesk" hidden>
       <div class="cloud-bar desk-bar">
-        <strong>Store 1089 · Shared printing</strong>
+        <span>Store 1089</span>
         <button type="button" id="refresh">Refresh</button>
-        <button type="button" id="disconnect">Disconnect this PC</button>
+        <button type="button" id="copyLink">Copy store link</button>
       </div>
+      <input type="text" id="linkText" aria-label="Private store link" readonly hidden>
       <form id="saveForm" class="cloud-bar">
         <label class="title-field">Form name<input id="copyName" required maxlength="100" placeholder="e.g. Dec 14 – morning party"></label>
         <button class="primary" id="saveCopy">Save for printing</button>
@@ -192,7 +208,7 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
       <button type="button" id="showMore" hidden>Show older forms</button>
     </div>
   </fieldset>
-  <div id="cloudStatus" role="status" aria-live="polite">Checking this PC’s connection…</div>
+  <div id="cloudStatus" role="status" aria-live="polite">Loading saved forms…</div>
 </details>
 <div class="tabs" id="tabs"></div>
 <div class="app"><div class="panel" id="panel"></div><div class="wrap"><h2 class="screen-title">Print preview</h2><div id="sheet"></div></div></div>
@@ -360,7 +376,7 @@ if(t.reset&&confirm("Clear everything in this form?")){S[tab]=D()[tab];draw()}})
 draw();
 </script>
 <script src="./config.js"></script>
-<script src="./saved-forms.js?v=store-print-2"></script>
+<script src="./saved-forms.js?v=saved-forms-3"></script>
 </body>
 </html>
 
