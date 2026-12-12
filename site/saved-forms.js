@@ -9,6 +9,7 @@
   const names = new Map(TABS);
   let code = '';
   let busy = false;
+  let waitingToSave = false;
   let retry = null;
   let limit = pageSize;
   let previousList = '';
@@ -18,12 +19,16 @@
   function status(message, error = false) {
     el('cloudStatus').textContent = message;
     el('cloudStatus').dataset.error = String(error);
+    delete el('cloudStatus').dataset.saved;
     delete el('cloudStatus').dataset.offline;
   }
 
-  if (!cfg?.url || !cfg.key) {
-    status('Open the deployed website to connect to shared printing. Local printing is available.');
+  if (!cfg?.url || !cfg.key || location.protocol !== 'https:' ||
+      !/^https:\/\/[a-z0-9.-]+(:[0-9]+)?$/i.test(location.origin)) {
+    status('Open the live forms website to save for both PCs. You can still print from this page.');
     el('cloudActions').disabled = true;
+    el('saveCopy').disabled = true;
+    el('saveForm').addEventListener('submit', event => event.preventDefault());
     return;
   }
 
@@ -52,7 +57,7 @@
     el('showMore').hidden = true;
     el('printDesk').hidden = true;
     el('setup').hidden = false;
-    status(message, Boolean(message));
+    status(message || 'To save for both PCs, open the store link or complete First-time setup below.', Boolean(message));
   }
 
   function showDesk() {
@@ -62,7 +67,9 @@
     el('printDesk').hidden = false;
     el('copyLink').disabled = false;
     try { localStorage.setItem(storageKey, code); } catch {}
-    status('New forms appear automatically.');
+    status(waitingToSave
+      ? 'Connected. Click Save for printing again to share your form.'
+      : 'Connected to Store 1089. Forms you save here will appear on both PCs.');
   }
 
   function begin() {
@@ -198,6 +205,11 @@
   }
 
   function snapshot() {
+    const title = el('copyName').value.trim();
+    if (!title) {
+      el('copyName').focus();
+      throw new Error('Enter a form name, then click Save for printing.');
+    }
     const payload = structuredClone(S[tab]);
     if (tab === 'food') {
       payload.printOptions = {mode: foodMode, row: printRow};
@@ -208,13 +220,21 @@
         if (!filled) throw new Error('Row ' + (printRow + 1) + ' is empty. Choose the row to print or select Full form.');
       }
     }
-    const title = el('copyName').value.trim();
-    if (!title) throw new Error('Enter a form name.');
     return {kind: tab, title, payload};
   }
 
   async function save() {
+    el('savedForms').open = true;
+    if (!code) {
+      waitingToSave = true;
+      el('setupSteps').open = true;
+      status('Not saved yet. Open the store link or click Copy setup below. Keep this tab open to keep your entries.', true);
+      return;
+    }
+    waitingToSave = false;
     const draft = snapshot();
+    status('Saving for printing…');
+    if (!verified) await list();
     const signature = JSON.stringify(draft);
     if (retry?.signature !== signature) retry = {signature, id: crypto.randomUUID()};
     const id = retry.id;
@@ -228,6 +248,7 @@
       await list();
       el('copies').scrollTop = 0;
       status('Saved for printing — ' + draft.title + ' · ' + printLabel(draft.kind, draft.payload.printOptions));
+      el('cloudStatus').dataset.saved = 'true';
     } catch (error) {
       status('Form saved. ' + error.message, true);
     }
@@ -283,11 +304,15 @@
     busy = true;
     listVersion++;
     el('cloudActions').disabled = true;
+    el('saveCopy').disabled = true;
+    el('copyName').readOnly = true;
     try { await action(); }
     catch (error) { status(error.message, true); }
     finally {
       busy = false;
       el('cloudActions').disabled = false;
+      el('saveCopy').disabled = false;
+      el('copyName').readOnly = false;
     }
   }
 
@@ -306,6 +331,7 @@
     if (verified) copyText(linkPrefix + code, el('linkText'), 'Store link copied. Anyone with the link can open and save forms.');
   });
   bind('saveForm', 'submit', save);
+  el('saveCopy').disabled = false;
   bind('copies', 'click', e => {
     const button = e.target.closest('[data-copy]');
     if (button) return openCopy(button.dataset.copy, button.dataset.action === 'Print');
@@ -359,11 +385,6 @@
 
   // Use the production address currently open on screen. The database
   // creates the private link and reuses the store's existing forms.
-  if (location.protocol !== 'https:' || !/^https:\/\/[a-z0-9.-]+(:[0-9]+)?$/i.test(location.origin)) {
-    status('Open the deployed website to use saved forms. Local printing is available.');
-    el('cloudActions').disabled = true;
-    return;
-  }
   el('setupText').value = `-- Store 1089 | Run this entire query once. Keep the result private.
 begin;
 
