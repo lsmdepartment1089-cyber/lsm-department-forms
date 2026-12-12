@@ -137,6 +137,10 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
 .drafts :is(input,button,select){margin:0;min-height:38px;font-size:14px}
 .drafts button{padding:8px 14px;background:#fff;border-color:#ded7ce}
 .drafts .primary{background:var(--brand-gold);border-color:var(--brand-gold)}
+#saveCopy{padding-inline:22px;font-weight:800;min-height:42px}
+#saveCopy:enabled:hover{background:#ffce48}
+#copyName{min-height:42px}
+#savedForms{margin-top:10px;border-top:1px solid var(--edge);padding-top:10px}
 .drafts button:hover{border-color:#a70f21}
 .drafts button:disabled{opacity:.65;cursor:wait}
 .drafts .cloud-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
@@ -158,7 +162,8 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
 #copyCount,#saveTarget,#cloudStatus,.copy-info small{font:400 13px/1.4 system-ui;color:#66584f}
 #copyCount{margin-left:6px}
 #saveTarget{align-self:center;margin-top:18px}
-#cloudStatus{overflow-wrap:anywhere}
+#cloudStatus{overflow-wrap:anywhere;margin-top:7px}
+#cloudStatus[data-saved="true"]{color:#12603b;font-weight:600}
 #cloudStatus[data-error="true"]{color:#a70f21}
 #copies{max-height:202px;overflow:auto;margin:14px 0 6px}
 .copy-line{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--edge)}
@@ -166,6 +171,7 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
 .copy-line .print-copy{background:var(--brand-red);color:white;border-color:var(--brand-red)}
 @media(max-width:640px){
   .cloud-bar label,.title-field{flex:1 1 100%;max-width:none}
+  #saveCopy{flex:1 1 100%}
   #saveTarget{margin-top:0}
   .copy-line{flex-wrap:wrap}
   .copy-info{flex-basis:100%}
@@ -175,17 +181,25 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
 </head>
 <body>
 <div class="top"><img id="storeMark" alt=""><h1><span class="store">McDonald’s Santa Rosa Bayan · 1089</span>LSM Forms Maker</h1><button type="button" id="print" onclick="window.print()">Print / Save as PDF</button></div>
-<details class="drafts" id="savedForms" open>
+<section class="drafts" aria-label="Save and print forms">
+  <form id="saveForm" class="cloud-bar" novalidate>
+    <label class="title-field">Form name<input id="copyName" required maxlength="100" placeholder="e.g. Dec 14 – morning party" autocomplete="off"></label>
+    <button type="submit" class="primary" id="saveCopy" aria-describedby="cloudStatus" disabled>Save for printing</button>
+    <span id="saveTarget"></span>
+  </form>
+  <div id="cloudStatus" role="status" aria-live="polite">Open the website to save for both PCs.</div>
+  <details id="savedForms" open>
   <summary>Saved forms <span id="copyCount"></span></summary>
   <fieldset id="cloudActions">
     <div id="setup" hidden>
-      <p>Open the store link to see saved forms on this PC.</p>
+      <p>Already connected on the other PC? Click <b>Copy store link</b> there and open that link in a new tab on this PC. Keep the link private.</p>
       <details id="setupSteps">
         <summary>First-time setup</summary>
         <ol>
           <li>Click <b>Copy setup</b> below.</li>
           <li>In the store’s <a href="https://supabase.com/dashboard" target="_blank" rel="noopener noreferrer">Supabase project</a>, open <b>SQL Editor → New query</b>. Paste and click <b>Run</b>.</li>
-          <li>Copy the <b>store_link</b> from Results. Open it on both PCs and bookmark it.</li>
+          <li>Copy the <b>store_link</b> from Results. Open it in a new tab on both PCs and bookmark it.</li>
+          <li>If you already filled out a form, return to this tab and click <b>Save for printing</b> again.</li>
         </ol>
         <button type="button" class="primary" id="copySetup">Copy setup</button>
         <button type="button" id="toggleSetup" aria-controls="setupText" aria-expanded="false">View setup</button>
@@ -199,17 +213,12 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
         <button type="button" id="copyLink">Copy store link</button>
       </div>
       <input type="text" id="linkText" aria-label="Private store link" readonly hidden>
-      <form id="saveForm" class="cloud-bar">
-        <label class="title-field">Form name<input id="copyName" required maxlength="100" placeholder="e.g. Dec 14 – morning party"></label>
-        <button class="primary" id="saveCopy">Save for printing</button>
-        <span id="saveTarget"></span>
-      </form>
       <div id="copies" aria-label="Saved forms, newest first"></div>
       <button type="button" id="showMore" hidden>Show older forms</button>
     </div>
   </fieldset>
-  <div id="cloudStatus" role="status" aria-live="polite">Loading saved forms…</div>
-</details>
+  </details>
+</section>
 <div class="tabs" id="tabs"></div>
 <div class="app"><div class="panel" id="panel"></div><div class="wrap"><h2 class="screen-title">Print preview</h2><div id="sheet"></div></div></div>
 <datalist id="pk"></datalist>
@@ -376,7 +385,7 @@ if(t.reset&&confirm("Clear everything in this form?")){S[tab]=D()[tab];draw()}})
 draw();
 </script>
 <script src="./config.js"></script>
-<script src="./saved-forms.js?v=saved-forms-3"></script>
+<script src="./saved-forms.js?v=saved-forms-4"></script>
 </body>
 </html>
 
