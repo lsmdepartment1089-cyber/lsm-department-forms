@@ -76,6 +76,30 @@ body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.4 system-ui,Segoe
 .drafts fieldset{border:0;padding:0;margin:8px 0}
 .drafts input,.drafts select,.drafts button{font:inherit;padding:5px;margin:3px;max-width:100%}
 @media print{.drafts{display:none!important}}
+.sf + .sf{margin-top:16px}
+.sf .row{height:1.4em}
+.sf .row .u{white-space:nowrap;overflow:hidden}
+.sf .t td.slot{padding:0;height:56mm}
+.slot-frame{height:calc(56mm - 1px);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.slot-text{width:100%;padding:0 6px;flex:none}
+.order-grid{display:grid;grid-template-columns:26fr 17fr;align-items:center;row-gap:4px;width:100%;flex:none}
+.order-grid>span{padding:0 6px}
+.order-cell{position:relative}
+.order-cell::after{content:"";position:absolute;left:60.465%;top:0;bottom:0;border-left:1px solid #000}
+@media print{
+  .sf + .sf{margin:0;break-before:page}
+  body[data-food-mode="row"] .sf.target-page{break-before:auto}
+  body[data-food-mode="row"] .sf:not(.target-page),
+  body[data-food-mode="blank"] .sf + .sf{display:none}
+  body[data-food-mode="row"] .sf{visibility:hidden}
+  body[data-food-mode="row"] .sf :is(td,th,.u){border-color:transparent}
+  body[data-food-mode="row"] .order-cell::after{display:none}
+  body[data-food-mode="row"] .target-row .slot-text,
+  body[data-food-mode="row"] .target-row .order-grid{visibility:visible}
+  body[data-food-mode="blank"] .sf .slot-text,
+  body[data-food-mode="blank"] .sf .order-grid{visibility:hidden}
+  body[data-food-mode="blank"] .sf .u{color:transparent}
+}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@700&display=swap" rel="stylesheet">
 <style id="pg"></style>
@@ -106,18 +130,70 @@ body{background:#f7f4ee;color:var(--ink);font-family:system-ui,"Segoe UI",Arial,
 :is(button,input,select,summary):focus-visible{outline:3px solid #00649a;outline-offset:2px}
 @media(max-width:860px){.app{grid-template-columns:minmax(0,1fr)}.top{padding-block:18px}.panel{max-height:none}}
 @media(max-width:540px){.top img{width:42px;height:42px}.top button{padding:9px 12px}.top h1{min-width:150px}.tabs{width:auto}.tabs button{flex:1;padding:8px 4px;font-size:12px}.app{gap:12px}.drafts label{display:block}}
+
+.drafts [hidden]{display:none!important}
+.drafts fieldset{min-width:0}
+.drafts summary{font-size:16px}
+.drafts :is(input,button,select){margin:0;min-height:38px;font-size:14px}
+.drafts button{padding:8px 14px;background:#fff;border-color:#ded7ce}
+.drafts .primary{background:var(--brand-gold);border-color:var(--brand-gold)}
+.drafts button:hover{border-color:#a70f21}
+.drafts button:disabled{opacity:.65;cursor:wait}
+.drafts .cloud-bar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px}
+.cloud-bar label{display:grid;gap:4px;font-size:12px;color:#594c42;font-weight:600}
+.title-field{flex:1 1 240px;max-width:380px}
+.cloud-bar input,.cloud-bar select{width:100%;min-width:0;font-weight:400}
+.drafts .account-bar{align-items:center;margin-bottom:8px}
+#identity{margin-right:auto;overflow-wrap:anywhere;font-size:13px}
+#accountLabel,#saveTarget,#cloudStatus,.copy-info small{font:400 13px/1.4 system-ui;color:#66584f}
+#accountLabel{margin-left:6px}
+#saveTarget{align-self:center;margin-top:18px}
+#cloudStatus{overflow-wrap:anywhere}
+#cloudStatus[data-error="true"]{color:#a70f21}
+#copies{max-height:202px;overflow:auto;margin:14px 0 6px}
+.copy-line{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid var(--edge)}
+.copy-info{display:grid;flex:1;min-width:0;gap:2px;overflow-wrap:anywhere;font-size:14px}
+.copy-line .print-copy{background:var(--brand-red);color:white;border-color:var(--brand-red)}
+@media(max-width:640px){
+  .cloud-bar label,.title-field{flex:1 1 100%;max-width:none}
+  #saveTarget{margin-top:0}
+  .copy-line{flex-wrap:wrap}
+  .copy-info{flex-basis:100%}
+}
 </style>
 <style media="print">.screen-title{display:none}</style>
 </head>
 <body>
-<div class="top"><img id="storeMark" alt=""><h1><span class="store">McDonald’s Santa Rosa Bayan · 1089</span>LSM Forms Maker</h1><button type="button" onclick="window.print()">Print / Save as PDF</button></div>
-<details class="drafts"><summary>Saved forms</summary>
-<fieldset id="cloudActions"><form id="login"><label>Staff email <input type="email" id="email" autocomplete="username" required></label>
-<label>Password <input type="password" id="password" autocomplete="current-password" required></label><button>Sign in</button></form>
-<div id="account" hidden><span id="identity"></span> <button id="logout">Sign out</button>
-<form id="saveForm"><label>Copy name <input id="copyName" required maxlength="100" placeholder="e.g. Saturday lunch"></label><button>Save current tab as a copy</button></form>
-<label>My saved copies <select id="copies"></select></label><button id="openCopy">Open selected copy</button><button id="refresh">Refresh list</button></div></fieldset>
-<div id="cloudStatus" role="status" aria-live="polite"></div></details>
+<div class="top"><img id="storeMark" alt=""><h1><span class="store">McDonald’s Santa Rosa Bayan · 1089</span>LSM Forms Maker</h1><button type="button" id="print" onclick="window.print()">Print / Save as PDF</button></div>
+<details class="drafts" id="savedForms" open>
+  <summary>Saved forms <span id="accountLabel"></span></summary>
+  <fieldset id="cloudActions">
+    <form id="login" class="cloud-bar">
+      <label>Staff email<input type="email" id="email" autocomplete="username" required></label>
+      <label>Password<input type="password" id="password" autocomplete="current-password" required></label>
+      <button class="primary">Sign in</button>
+    </form>
+    <div id="account" hidden>
+      <div class="cloud-bar account-bar">
+        <strong id="scope"></strong>
+        <span id="identity"></span>
+        <button type="button" id="refresh">Refresh</button>
+        <button type="button" id="logout">Sign out</button>
+      </div>
+      <form id="saveForm" class="cloud-bar">
+        <label class="title-field">Form name<input id="copyName" required maxlength="100" placeholder="e.g. Dec 14 – morning party"></label>
+        <label id="audienceField" hidden>Visible to
+          <select id="audience"><option value="team">Store 1089 print team</option><option value="me">My account only</option></select>
+        </label>
+        <button class="primary" id="saveCopy">Save for printing</button>
+        <span id="saveTarget"></span>
+      </form>
+      <div id="copies" aria-label="Saved forms, newest first"></div>
+      <button type="button" id="showMore" hidden>Show older forms</button>
+    </div>
+  </fieldset>
+  <div id="cloudStatus" role="status" aria-live="polite">Sign in to save a form upstairs or print a saved copy downstairs.</div>
+</details>
 <div class="tabs" id="tabs"></div>
 <div class="app"><div class="panel" id="panel"></div><div class="wrap"><h2 class="screen-title">Print preview</h2><div id="sheet"></div></div></div>
 <datalist id="pk"></datalist>
@@ -130,7 +206,7 @@ const PK=[
 ["Food Package 5","1pc Chicken McDo with McSpaghetti, Regular Fries, 12oz Orange Juice, Ice Cream, Happy Meal Toy",299]];
 const TABS=[["food","LSM Food Orders"],["bill","Party Bill"],["chg","Changes Form"]];
 const D=()=>({food:{rows:[{items:[]},{items:[]},{items:[]},{items:[]}]},bill:{items:[],dep:{}},chg:{from:[],to:[]}});
-let S=D(),tab="food";
+let S=D(),tab="food",foodMode="row",printRow=0;
 const E=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const n=v=>parseFloat(v)||0;
 const m=v=>"₱ "+n(v).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -155,16 +231,29 @@ const U=(l,v,c="")=>`<span class="f ${c}"><b>${l}</b><span class="u">${E(v)||"&n
 const tot=a=>a.reduce((s,x)=>s+n(x.q)*n(x.p),0);
 
 /* ---------- printed sheets ---------- */
-function sFood(){const d=S.food,r=[...d.rows];while(r.length<4)r.push({});
-const body=r.map(x=>{const it=(x.items||[]).filter(i=>i.n||i.q),k=Math.max(it.length,1);
-const act=[x.ev&&"<b>"+E(x.ev)+"</b>",E(x.client),E(x.contact),E(x.theme),x.nick&&"<strong>"+E(x.nick)+"</strong>"].filter(Boolean).join("<br>");
-let s="";for(let i=0;i<k;i++){const t=it[i]||{},b=`style="border-top:${i?0:"1px solid #000"};border-bottom:${i<k-1?0:"1px solid #000"}"`;
-s+=`<tr>${i?"":`<td rowspan="${k}" class="tall c">${E(x.time)}<td rowspan="${k}">${act}`}<td ${b}>${itemLabel(t.n)}<td ${b} class="c">${E(t.q)}${i?"":`<td rowspan="${k}">${E(x.notes)}`}</tr>`}
-return s}).join("");
-return `<div class="sh sf"><div class="hd"><img src="${LSM}" alt=""><h1>LSM FOOD ORDERS FOR THE DAY</h1></div>
+function sFood(){
+  const d=S.food, pages=[];
+  const cell=html=>`<td class="slot"><div class="slot-frame"><div class="slot-text">${html}</div></div></td>`;
+  for(let start=0;start<Math.max(1,d.rows.length);start+=4){
+    const rows=Array.from({length:4},(_,offset)=>{
+      const index=start+offset,x=d.rows[index]||{};
+      const act=[x.ev&&"<b>"+E(x.ev)+"</b>",E(x.client),E(x.contact),E(x.theme),x.nick&&"<strong>"+E(x.nick)+"</strong>"].filter(Boolean).join("<br>");
+      const orders=(x.items||[]).filter(i=>i.n||i.q).map(i=>`<span>${itemLabel(i.n)}</span><span>${E(i.q)}</span>`).join("");
+      return `<tr class="${index===printRow?"target-row":""}">${cell(E(x.time))}${cell(act)}<td colspan="2" class="slot order-cell"><div class="slot-frame"><div class="order-grid">${orders}</div></div></td>${cell(E(x.notes))}</tr>`;
+    }).join("");
+    pages.push(`<div class="sh sf ${Math.floor(printRow/4)===start/4?"target-page":""}"><div class="hd"><img src="${LSM}" alt=""><h1>LSM FOOD ORDERS FOR THE DAY</h1></div>
 <div class="row">${U("DATE:",fd(d.date),"g2")}${U("DAY:",dy(d.date))}</div>
 <div class="row">${U("PREPARED BY:",d.by,"g2")}${U("NOTED BY:",d.noted)}</div>
-<table class="t"><tr><th style="width:14%">TIME<th style="width:26%">ACTIVITY/VENUE<th style="width:26%">FOOD ORDERS<th style="width:17%">QUANTITY<th style="width:17%">NOTES</tr>${body}</table></div>`}
+<table class="t"><tr><th style="width:14%">TIME<th style="width:26%">ACTIVITY/VENUE<th style="width:26%">FOOD ORDERS<th style="width:17%">QUANTITY<th style="width:17%">NOTES</tr>${rows}</table></div>`);
+  }
+  return pages.join("");
+}
+function foodPrintControls(){
+  const option=(value,label)=>`<option value="${value}" ${foodMode===value?"selected":""}>${label}</option>`;
+  const rows=S.food.rows.map((_,i)=>`<option value="${i}" ${i===printRow?"selected":""}>Row ${i+1}${i>=4?` (sheet ${Math.floor(i/4)+1}, row ${i%4+1})`:""}</option>`).join("");
+  return `<label>Print on<select id="food-mode">${option("row","Preprinted sheet · selected row text only")}${option("full","New sheet · full form with details")}${option("blank","New sheet · blank template")}</select></label>`+
+    (foodMode==="row"?`<label>Row to print<select id="print-row">${rows}</select></label><small>Reload the matching sheet in the same direction. Use 8.5 × 13 in paper, 100% scale, and turn off browser headers and footers.</small>`:"");
+}
 
 function sBill(){const d=S.bill,dp=d.dep,it=[...d.items];while(it.length<7)it.push({});
 const ft=tot(d.items), partyFee=n(dp.fee), partyTotal=ft+partyFee;
@@ -218,16 +307,27 @@ const ch=(p,l,o)=>{const v=get(p)||"",ot=get(p+"_o")||(v&&!o.includes(v));
 return `<label>${l}<select data-ch="${p}"><option value="">Select…</option>${o.map(x=>`<option${v===x&&!ot?" selected":""}>${E(x)}</option>`).join("")}<option value="__o"${ot?" selected":""}>Others</option></select></label>${ot?`<input type="text" data-p="${p}" value="${E(v)}" placeholder="Type here" style="margin-top:4px">`:""}`};
 const tm=(p,l)=>ch(p,l,SL);
 function lst(path,c=IC){return (get(path)||[]).map((r,i)=>`<div class="card">${c.map(([k,l,t,pk])=>`<label>${l}<input type="${t||"text"}"${pk?' list="pk"':""} data-p="${path}.${i}.${k}" value="${E(r[k])}">${pk?`<small class="meals">${E(packageFor(r[k])?.[1])}</small>`:""}</label>`).join("")}<button type="button" class="x" data-del="${path}.${i}">Remove</button></div>`).join("")+`<select data-pkg="${path}"><option value="">+ Add food package…</option>${PK.map((k,i)=>`<option value="${i}">${k[0]} – ₱${k[2]}</option>`).join("")}<option value="x">Others (type it)</option></select>`}
-function frows(){return get("food.rows").map((r,i)=>{const b=`food.rows.${i}`;return `<div class="card"><b>Row ${i+1}</b>${tm(b+".time","Time")}${ch(b+".ev","Type of event",EV)}${inp(b+".client","Name of client")}${inp(b+".contact","Contact number of client","tel")}${ch(b+".theme","Theme of the party",TH)}${inp(b+".nick","Nickname of the celebrant","text",'e.g. "Isaac"')}<h3>Food orders</h3>${lst(b+".items",FQ)}${inp(b+".notes","Notes")}<button type="button" class="x" data-del="${b}">Remove row</button></div>`}).join("")+`<button type="button" data-add="food.rows">+ Add row</button>`}
+function frows(){return get("food.rows").map((r,i)=>{const b=`food.rows.${i}`;return `<div class="card"><b>Row ${i+1}</b>${tm(b+".time","Time")}${ch(b+".ev","Type of event",EV)}${inp(b+".client","Name of client")}${inp(b+".contact","Contact number of client","tel")}${ch(b+".theme","Theme of the party",TH)}${inp(b+".nick","Nickname of the celebrant","text",'e.g. "Isaac"')}<h3>Food orders</h3>${lst(b+".items",FQ)}${inp(b+".notes","Notes")}<button type="button" data-print-slot="${i}">Print row ${i+1} text only</button> <button type="button" class="x" data-del="${b}">Remove row</button></div>`}).join("")+`<button type="button" data-add="food.rows">+ Add row</button>`}
 const PAN={
-food:()=>inp("food.date","Date","date")+inp("food.by","Prepared by")+inp("food.noted","Noted by")+"<h3>Rows</h3>"+frows(),
+food:()=>foodPrintControls()+inp("food.date","Date","date")+inp("food.by","Prepared by")+inp("food.noted","Noted by")+"<h3>Rows</h3>"+frows(),
 bill:()=>inp("bill.cel","Celebrant")+inp("bill.age","Age")+inp("bill.size","Party size")+inp("bill.date","Date","date")+inp("bill.theme","Party theme")+tm("bill.time","Time")+inp("bill.host","Host / Hostess")+inp("bill.a1","Birthday party assistant 1")+inp("bill.a2","Birthday party assistant 2")+inp("bill.coord","Coordinator")+"<h3>Food orders</h3>"+lst("bill.items")+"<h3>Deposits made (₱)</h3>"+inp("bill.dep.fee","Party fee","number")+inp("bill.dep.cake","Cake fee","number")+inp("bill.dep.char","McDonaldland character fee","number")+(n(S.bill.dep.partial)?inp("bill.dep.partial","Previously recorded food payment","number"):"")+inp("bill.dep.oth","Others (food down payment)","number"),
 chg:()=>inp("chg.client","Name of client")+inp("chg.cel","Celebrant’s name")+inp("chg.date","Date of party","date")+tm("chg.time","Time")+"<h3>Changes on</h3>"+inp("chg.dateF","Date & day – FROM","date")+inp("chg.dateT","Date & day – TO","date")+tm("chg.timeF","Time – FROM")+tm("chg.timeT","Time – TO")+inp("chg.gF","No. of guest – FROM")+inp("chg.gT","No. of guest – TO")+"<h3>Food orders – FROM</h3>"+lst("chg.from")+"<h3>Food orders – TO</h3>"+lst("chg.to")+"<h3>Other</h3>"+inp("chg.thF","Party theme – FROM")+inp("chg.thT","Party theme – TO")+inp("chg.oF","Other request – FROM")+inp("chg.oT","Other request – TO")+inp("chg.handled","Handled by")+inp("chg.done","Changes done by")+inp("chg.made","Date changes made","date")+inp("chg.conf","Date confirmed","date")+"<small>Prints 2 copies on one A4 page (customer + store) with a cutting guide in the middle.</small>"
 };
-function draw(){const st=P.scrollTop;P.innerHTML='<h2>Form details</h2>'+PAN[tab]()+`<button type="button" class="x" data-reset="1" style="margin-top:18px">Clear this form</button>`;P.scrollTop=st;
+function draw(){printRow=Math.min(printRow,Math.max(0,S.food.rows.length-1));const st=P.scrollTop;P.innerHTML='<h2>Form details</h2>'+PAN[tab]()+`<button type="button" class="x" data-reset="1" style="margin-top:18px">Clear this form</button>`;P.scrollTop=st;
 $("tabs").innerHTML=TABS.map(([k,t])=>`<button type="button" data-tab="${k}" class="${k===tab?"on":""}">${t}</button>`).join("");R()}
-function R(){$("sheet").innerHTML={food:sFood,bill:sBill,chg:sChg}[tab]();$("pg").textContent="@page{size:"+(tab==="food"?"8.5in 13in":"A4")+";margin:0}";fitCopies()}
+function R(){
+const formName=TABS.find(([key])=>key===tab)[1];
+const printMode=foodMode==="row"?("Row "+(printRow+1)+" only"):foodMode==="blank"?"Blank template":"Full form";
+$("saveTarget").textContent=tab==="food"?formName+" · "+printMode:formName;
+document.body.dataset.foodMode=tab==="food"?foodMode:"";
+$("print").textContent=tab!=="food"?"Print / Save as PDF":foodMode==="row"?`Print row ${printRow+1} text only`:foodMode==="blank"?"Print blank template":"Print full form";
+$("print").disabled=tab==="food"&&foodMode==="row"&&!S.food.rows.length;
+$("sheet").innerHTML={food:sFood,bill:sBill,chg:sChg}[tab]();$("pg").textContent="@page{size:"+(tab==="food"?"8.5in 13in":"A4")+";margin:0}";fitCopies()}
 function fitCopies(){
+  for(const frame of document.querySelectorAll(".slot-frame")){
+    const block=frame.firstElementChild;
+    if(frame.clientHeight) block.style.transform=block.offsetHeight>frame.clientHeight?`scale(${frame.clientHeight/block.offsetHeight})`:"";
+  }
   for(const copy of document.querySelectorAll(".cp")){
     const content=copy.firstElementChild;
     content.style.transform="";
@@ -248,16 +348,19 @@ t.parentElement.querySelector(".meals").textContent=packageFor(t.value)?.[1]||""
 if(k){if(!n(get(b+"p"))){set(b+"p",k[2]);const el=P.querySelector(`[data-p="${b}p"]`);if(el)el.value=k[2]}
 if(!n(get(b+"q"))){set(b+"q","1");const el=P.querySelector(`[data-p="${b}q"]`);if(el)el.value="1"}}}R()});
 P.addEventListener("change",e=>{const t=e.target,c=t.dataset.ch;
+if(t.id==="food-mode"){foodMode=t.value;draw();return}
+if(t.id==="print-row"){printRow=Number(t.value);R();return}
 if(c){if(t.value==="__o"){set(c+"_o",true);set(c,"")}else{set(c+"_o",false);set(c,t.value)}draw()}
 if(t.dataset.pkg&&t.value!==""){const q=t.dataset.pkg;let a=get(q);if(!a){set(q,[]);a=get(q)}a.push(t.value==="x"?{}:{n:PK[t.value][0],q:"1",p:String(PK[t.value][2])});draw()}});
 P.addEventListener("click",e=>{const t=e.target.dataset;
+if(t.printSlot!==undefined){printRow=Number(t.printSlot);foodMode="row";draw();window.print();return}
 if(t.del){const q=t.del.split("."),i=+q.pop();get(q.join(".")).splice(i,1);draw()}
 if(t.add){get(t.add).push({items:[]});draw()}
 if(t.reset&&confirm("Clear everything in this form?")){S[tab]=D()[tab];draw()}});
 draw();
 </script>
 <script src="./config.js"></script>
-<script src="./saved-forms.js"></script>
+<script src="./saved-forms.js?v=shared-print-1"></script>
 </body>
 </html>
 
